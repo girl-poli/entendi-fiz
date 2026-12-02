@@ -1,0 +1,47 @@
+
+# Credenciais e segurança
+.env
+.env.*
+!.env.example
+secrets.json
+*.pem
+*.key
+
+# Ambiente virtual
+.venv/
+venv/
+env/
+
+# Cache Python
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Backups e arquivos temporários
+*.bak
+*.zip
+*.log
+*.tmp
+database/*_antes_*.db
+frontend/Nova pasta/
+
+# Controle interno de consumo de IA
+database/consumo_ia.csv
+
+# Banco de dados - proteger até validar
+*.db
+*.sqlite
+*.sqlite3
+*.db-wal
+*.db-shm
+
+# Dados e evidências - proteger até revisar
+data/
+tests/evidencias_frontend/
+tests/evidencias_lina/
+tests/*.xlsx
+
+# Configurações locais
+.vscode/
+.DS_Store
+Thumbs.db
