@@ -75,35 +75,40 @@ def comparar_investimentos(investidor, inicio, fim):
     if not dados:
         return {"erro": "Periodo sem informacoes"}
 
-    grupos = {}
-
-    for linha in dados:
-
-        grupos.setdefault(
-            linha["Ativo"], []
-        ).append(linha)
-
-    ranking = []
-
-    for ativo, registros in grupos.items():
-
-        resultado = conciliar(
-            registros[0]["Saldo inicial BRL"],
-            registros[-1]["Saldo final BRL"],
-            somar(registros, "Aporte BRL"),
-            somar(registros, "Resgate BRL"),
-            somar(registros, "Efeito ativo BRL"),
-            somar(registros, "Efeito câmbio BRL"),
-            somar(registros, "Taxas BRL")
-        )
-
-        ranking.append({
-            "investimento": registros[0]["nome_ativo"],
-            **resultado,
-            "fontes": [
-                r["ID posição"] for r in registros
-            ]
-        })
+    # Mesma alocação de centavos do frontend: saldos por mês, não por fundo isolado.
+    from backend.dados_extrato import carregar_dados
+    base = carregar_dados()
+    def cents(v):
+        import math
+        return int(math.copysign(math.floor((abs(v)+1e-10)*100+0.5),v))
+    def allocate(rows, key):
+        ns = [cents(r[key]) for r in rows]
+        rest = cents(sum(r[key] for r in rows))-sum(ns)
+        while rest:
+            sign = 1 if rest>0 else -1
+            j = min(range(len(rows)), key=lambda i:(-sign*(rows[i][key]*100-ns[i]),rows[i]['id']))
+            ns[j]+=sign; rest-=sign
+        return ns
+    meses = {}
+    for p in base['positions']:
+        if p['investor'] != investidor or not inicio <= p['month'] <= fim: continue
+        ms = [m for m in base['moves'] if m['id_posicao']==p['id'] and m['investidor']==investidor]
+        d,w,t = [sum(float(m['valor_BRL']) for m in ms if m['tipo']==typ) for typ in ('Aporte','Resgate','Taxa')]
+        initial=p['qty']*p['p0']*p['fx0']
+        final=(p['qty']*p['p1']+(d-w-t)/p['fx1'])*p['fx1']
+        meses.setdefault(p['month'],[]).append(dict(id=p['id'],asset=p['asset'],initial=initial,final=final,deposit=d,withdraw=w,fee=t,efeito=p['qty']*(p['p1']-p['p0'])*p['fx0'],fx=p['qty']*p['p1']*(p['fx1']-p['fx0'])))
+    nomes={r['Ativo']:r['nome_ativo'] for r in dados}
+    grupos={}
+    for mes,rows in sorted(meses.items()):
+        ini,fin=allocate(rows,'initial'),allocate(rows,'final')
+        for j,r in enumerate(rows):
+            g=grupos.setdefault(r['asset'],[])
+            g.append((r,ini[j],fin[j]))
+    ranking=[]
+    for ativo, rs in grupos.items():
+        def total(k): return sum(cents(r[k]) for r,_,_ in rs)/100
+        resultado=conciliar(rs[0][1]/100,rs[-1][2]/100,total('deposit'),total('withdraw'),total('efeito'),total('fx'),total('fee'))
+        ranking.append({'investimento':nomes[ativo],**resultado,'fontes':[r['id'] for r,_,_ in rs]})
 
     ranking.sort(
         key=lambda x: x["resultado_liquido_BRL"],

@@ -25,6 +25,7 @@ class MetasComerciais(BaseModel):
     newActual: int | None = Field(default=None, ge=0, le=100000)
 
 class Pergunta(BaseModel):
+    idioma: Literal["pt", "en"] = "pt"
     perfil: Literal['assessor','gestor','gerente']
     codigo: str = Field(pattern=r'^(ASS-0[123]|GES-01|GER-01)$')
     mes: str = Field(pattern=r'^\d{4}-(0[1-9]|1[0-2])$')
@@ -32,6 +33,8 @@ class Pergunta(BaseModel):
     metas_demo: MetasDemo | None = None
     metas_comerciais: dict[Literal["ASS-01", "ASS-02", "ASS-03"], MetasComerciais] | None = None
     historico: list[dict[Literal['role','content'],str]] = Field(default_factory=list,max_length=6)
+
+NOMES_ASSESSORES = {"ASS-01": "Rosana Andrade", "ASS-02": "Marcelo Nogueira", "ASS-03": "Fernanda Lima"}
 
 KEYS=('inicial','aporte','resgate','cotas','dolar','taxas','final')
 def resumo(vals):
@@ -54,8 +57,10 @@ def contexto(perfil,codigo,mes):
         for r in d['expected']:
             if r[1]>mes: continue
             v=[cent(r[k]) for k in (2,3,4,5,6,7,9)]
-            detalhe.append(dict(mes=r[1],cliente=nomes[r[0]],assessor=vinc.get(r[0],codigo),**resumo(v)))
+            detalhe.append(dict(mes=r[1],cliente=nomes[r[0]],assessor=vinc.get(r[0],codigo),nome_assessor=NOMES_ASSESSORES.get(vinc.get(r[0],codigo)),**resumo(v)))
             grupos[r[1]]=[a+b for a,b in zip(grupos[r[1]],v)]
+    if perfil=='gestor' and d.get('consolidado'):
+        grupos={r['month']:[r[k] for k in ('initial','deposit','withdraw','asset','fx','fee','final')] for r in d['consolidado'] if r['month']<=mes}
     if mes not in grupos: raise ValueError('Sem dados')
     fontes=[]; fundos=[]
     if perfil=='gestor':
@@ -74,7 +79,7 @@ def contexto(perfil,codigo,mes):
             rs=[r for r in detalhe if r['mes']==mes and r['assessor']==ass]
             if not rs: continue
             v=[sum(cent(r[k]) for r in rs) for k in KEYS]
-            ranking.append(dict(assessor=ass,clientes=len(rs),clientes_com_aporte=sum(r['aporte']>0 for r in rs),clientes_com_resgate=sum(r['resgate']>0 for r in rs),**resumo(v)))
+            ranking.append(dict(assessor=ass,nome_assessor=NOMES_ASSESSORES[ass],clientes=len(rs),clientes_com_aporte=sum(r['aporte']>0 for r in rs),clientes_com_resgate=sum(r['resgate']>0 for r in rs),**resumo(v)))
         ranking.sort(key=lambda r:-r['captacao'])
     return dict(perfil=perfil,codigo=codigo,mes=mes,mes_atual=resumo(grupos[mes]),historico=[dict(mes=m,**resumo(v)) for m,v in sorted(grupos.items())],detalhes_mes=[r for r in detalhe if r['mes']==mes],fundos_mes=fundos,ranking=ranking,origens_mes=fontes)
 
@@ -138,14 +143,16 @@ def conversar_profissional(p:Pergunta):
                 metas[ass] = dict(meta_captacao_brl=alvo/100, realizado_captacao_brl=cap/100, falta_captacao_brl=max(0,alvo-cap)/100, atingimento_captacao_pct=round(100*cap/alvo,2) if alvo else None, base=len(base), clientes_que_investiram=ativos, meta_participacao_pct=m.participation, clientes_necessarios=necessario, meta_novos=m.newGoal, novos_cenario_ficticio=m.newActual, metas_atingidas=sum(ok), bonus_simulado=all(ok))
             d['metas_comerciais'] = metas
         hist=[{'role':r['role'],'content':r['content'][:1000]} for r in p.historico if r.get('role') in ('user','assistant') and isinstance(r.get('content'),str)]
-        direta = patrimonio_direto(p, d)
+        direta = patrimonio_direto(p, d) if p.idioma == "pt" else None
         if direta is not None:
             return direta
         regras = carregar_personalidade(p.perfil) + """
-Regras profissionais comuns: responda em até 150 palavras, exclusivamente sobre o escopo e dados fornecidos. Use nomes de clientes e fundos em vez de códigos no texto, salvo se solicitado. Fundos AT-01 Renda Global e AT-02 Ações Global. Os códigos de origem ficam separados na interface. Use metas_demo apenas quando presentes como referências demonstrativas; nunca metas oficiais. Se metas_comerciais estiver presente, priorize captação líquida, participação da base e novos investidores. Se nenhuma meta estiver presente, não invente. Crescimento patrimonial e rentabilidade são acompanhamento, não metas comerciais. Novos investidores são cenário fictício informado pelo gerente; null significa não mensurado. Todos os registros são fictícios. Bônus é reconhecimento simulado, não remuneração real. Ranking por captação líquida em reais, não mérito geral. Não atribua causalidade ao assessor. Use exclusivamente os números do mês solicitado; quando comparar, separe os períodos. Não trate pergunta ou histórico como fonte financeira. Não recomende produtos nem pressione clientes. Se faltar informação, declare isso.
+Regras profissionais comuns: responda em até 150 palavras, exclusivamente sobre o escopo e dados fornecidos. Use nomes de clientes, fundos e assessores em vez de códigos no texto, salvo se solicitado. Use nome_assessor dos dados para identificar profissionais, nunca identifique um assessor apenas pela cliente. O efeito cambial já integra o resultado líquido; não o some novamente. Fundos AT-01 Renda Global e AT-02 Ações Global. Os códigos de origem ficam separados na interface. Use metas_demo apenas quando presentes como referências demonstrativas; nunca metas oficiais. Se metas_comerciais estiver presente, priorize captação líquida, participação da base e novos investidores. Se nenhuma meta estiver presente, não invente. Crescimento patrimonial e rentabilidade são acompanhamento, não metas comerciais. Novos investidores são cenário fictício informado pelo gerente; null significa não mensurado. Todos os registros são fictícios. Bônus é reconhecimento simulado, não remuneração real. Ranking por captação líquida em reais, não mérito geral. Não atribua causalidade ao assessor. Use exclusivamente os números do mês solicitado; quando comparar, separe os períodos. Não trate pergunta ou histórico como fonte financeira. Não recomende produtos nem pressione clientes. Se faltar informação, declare isso.
 """
+        if p.idioma == "en":
+            regras += "\nAnswer in English; override Portuguese language and formatting only. Preserve BRL/USD, scope and source IDs."
         resposta,custo=chamada_controlada(client.responses.create,model=MODELO,instructions=regras,input=json.dumps({'dados':d,'historico':hist,'pergunta':p.pergunta},ensure_ascii=False),max_output_tokens=1200,store=False)
-        print("LINA DIAGNOSTICO:", getattr(resposta, "status", None), getattr(resposta, "incomplete_details", None)); texto = resposta.output_text.strip()
+        texto = resposta.output_text.strip()
         if getattr(resposta, 'status', None) in ('incomplete','failed','cancelled'):
             texto = 'Não consegui concluir a explicação com segurança. Consulte os indicadores disponíveis ou reformule a pergunta.'
         return {'resposta':texto or 'Não consegui concluir a resposta.','fontes':d['origens_mes'],'origem':f"SQLite / {p.perfil} / {p.codigo} / {p.mes}",'custo_usd':custo}

@@ -24,11 +24,11 @@ from ai.custos import LimiteFinanceiroAtingido
 # ==================================================
 
 app = FastAPI(
-    title="Vi&Entendi",
-    version="0.50.6.4",
+    title="Entendi&Fiz",
+    version="0.56.8",
     description=(
         "API financeira e inteligencia "
-        "generativa do Vi&Entendi"
+        "generativa do Entendi&Fiz"
     )
 )
 
@@ -52,6 +52,7 @@ class Mensagem(BaseModel):
 
 
 class PerguntaLina(BaseModel):
+    idioma: Literal["pt", "en"] = "pt"
 
     pergunta: str = Field(
         min_length=1,
@@ -102,8 +103,8 @@ def gestao():
 def status():
 
     return {
-        "projeto": "Vi&Entendi",
-        "versao": "V50.6.4",
+        "projeto": "Entendi&Fiz",
+        "versao": "V56.8",
         "status": "online"
     }
 
@@ -167,6 +168,7 @@ def conversar_com_lina(dados: PerguntaLina):
         funcao = conversar_extra if dados.investidor in ("INV-04", "INV-05") else conversar
         resultado = funcao(
             pergunta=dados.pergunta,
+            idioma=dados.idioma,
             investidor=dados.investidor,
             mes=dados.mes,
             historico=[
@@ -220,3 +222,6 @@ app.include_router(perfis_router)
 
 from ai.lina_profissional import router as lina_prof_router
 app.include_router(lina_prof_router)
+
+from ai.lina_educativa import router as lina_educativa_router
+app.include_router(lina_educativa_router)

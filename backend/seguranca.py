@@ -6,7 +6,7 @@ from time import monotonic
 import json
 from starlette.responses import JSONResponse
 
-LINA = {'/api/lina', '/api/lina/profissional'}
+LINA = {'/api/lina', '/api/lina/profissional', '/api/lina/educativa'}
 MAX_BODY = 65536
 MARCADOR = '# V50.6.4 — Guardrails da demonstração'
 REGRAS = MARCADOR + '''
@@ -50,10 +50,16 @@ class Limites:
 
 
 def validar_json(d, path):
-    campos = {'pergunta','mes','historico'} | ({'investidor'} if path == '/api/lina' else {'perfil','codigo','metas_demo','metas_comerciais'})
+    campos = {'pergunta','mes','historico','idioma'} | ({'investidor'} if path == '/api/lina' else {'perfil','codigo','metas_demo','metas_comerciais'})
+    if path == '/api/lina/educativa':
+        campos = {'pergunta', 'historico', 'idioma'}
+        if isinstance(d, dict) and d.get('idioma', 'pt') not in ('pt', 'en', 'auto'):
+            return False
     if not isinstance(d, dict) or set(d)-campos:
         return False
     if not isinstance(d.get('pergunta'), str) or not 1 <= len(d['pergunta'].strip()) <= 1000 or len(d['pergunta']) > 1000:
+        return False
+    if path != '/api/lina/educativa' and d.get('idioma', 'pt') not in ('pt', 'en'):
         return False
     h = d.get('historico', [])
     if not isinstance(h, list) or len(h)>6:

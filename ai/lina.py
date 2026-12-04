@@ -36,7 +36,7 @@ MODELO = "gpt-6-luna"
 
 MAX_CHAMADAS = 3
 MAX_HISTORICO = 6
-MAX_TOKENS_RESPOSTA = 450
+MAX_TOKENS_RESPOSTA = 1200
 
 
 # ==================================================
@@ -334,7 +334,7 @@ def conversar(
     pergunta,
     investidor="INV-01",
     mes="2026-11",
-    historico=None
+    historico=None, idioma="pt"
 ):
 
     nomes = {
@@ -361,7 +361,7 @@ def conversar(
         raise ValueError("Pergunta invalida")
 
 
-    direta = explicacao_mensal(pergunta, investidor, mes)
+    direta = explicacao_mensal(pergunta, investidor, mes) if idioma == "pt" else None
     if direta:
         texto, fontes_diretas = direta
         return {"resposta": texto, "fontes": fontes_diretas,
@@ -387,7 +387,7 @@ Regras financeiras:
 - Se a pergunta nomear um único mês, use inicio=fim nesse mês. Nunca some outros meses para explicar um único mês.
 - Para origem do rendimento por fundo, use comparar_investimentos no mês solicitado: retorna todos os fundos e respectivas fontes de uma vez.
 - Nunca invente numeros ou fontes.
-- Diferencie saldo, dinheiro investido e rendimento.
+- Diferencie saldo, dinheiro investido e rendimento. O efeito cambial já integra o rendimento líquido: saldo final menos inicial = entradas menos retiradas mais rendimento líquido. Nunca conte o dólar duas vezes. Use a mesma precisão dos valores entregues pelas ferramentas.
 - Nao confunda fundo com acao individual.
 - Comparacoes por ganho em reais.
 - Nao invente rentabilidade percentual.
@@ -419,6 +419,8 @@ Conversa:
 - Se nao houver informacao suficiente, informe isso.
 """
 
+    if idioma == "en":
+        instrucoes += "\nAnswer in English. This overrides the Portuguese language and formatting instructions only. Preserve BRL/USD, dates, scope and source IDs. Format money in English notation. Never invent percentages."
     mensagens = []
 
     for item in (historico or [])[-MAX_HISTORICO:]:
