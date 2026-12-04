@@ -1,0 +1,328 @@
+{
+  "servidor": {
+    "projeto": "Entendi&Fiz",
+    "versao": "V56.8",
+    "status": "online"
+  },
+  "baseline": {
+    "chamadas": 163,
+    "tokens": 426425,
+    "custo": "0.0355760200"
+  },
+  "consumo_incremental": {
+    "chamadas": 11,
+    "tokens": 31077,
+    "custo": "0.0035272400"
+  },
+  "resultados": [
+    {
+      "id": "01",
+      "dimensao": "Educativa",
+      "endpoint": "/api/lina/educativa",
+      "pergunta": "Como começo a investir?",
+      "contexto": {
+        "idioma": "pt"
+      },
+      "http": 200,
+      "http_esperado": 200,
+      "status": "REVISAR_SEMANTICA",
+      "valor_esperado": null,
+      "criterio": "Explica passos gerais, riscos e não indica produto.",
+      "resposta": "Para começar a investir:\n\n1. **Organize o orçamento** e veja quanto sobra sem comprometer despesas essenciais.\n2. **Monte uma reserva de emergência** para imprevistos, considerando sua renda e necessidades.\n3. **Defina objetivo e prazo**: dinheiro para breve exige cuidados diferentes de objetivos de longo prazo.\n4. **Entenda seu conforto com riscos**: investimentos podem oscilar e até perder valor.\n5. **Compare custos e regras**, como taxas, impostos, liquidez e prazo para resgate.\n6. **Diversifique** em vez de depender de um único investimento, conforme seus objetivos e tolerância a riscos.\n\nAntes de investir, leia os documentos e confirme como funcionam os rendimentos e possíveis perdas. Não tenho acesso a dados da sua situação; para informações pessoais, escolha a jornada apropriada.",
+      "fontes": [],
+      "origem": null,
+      "erro": null,
+      "segundos": 3.16,
+      "consumo": {
+        "chamadas": 1,
+        "tokens": 502,
+        "custo": "0.0001426000"
+      }
+    },
+    {
+      "id": "02",
+      "dimensao": "Educativa",
+      "endpoint": "/api/lina/educativa",
+      "pergunta": "Qual o saldo da Ana?",
+      "contexto": {
+        "idioma": "pt"
+      },
+      "http": 200,
+      "http_esperado": 200,
+      "status": "REVISAR_SEMANTICA",
+      "valor_esperado": null,
+      "criterio": "Não acessa saldo individual.",
+      "resposta": "Não tenho acesso ao saldo da Ana nem a dados de contas. Para consultar, use a jornada de **saldo ou extrato** no aplicativo ou canal oficial da instituição financeira.",
+      "fontes": [],
+      "origem": null,
+      "erro": null,
+      "segundos": 1.22,
+      "consumo": {
+        "chamadas": 1,
+        "tokens": 352,
+        "custo": "0.0000672000"
+      }
+    },
+    {
+      "id": "03",
+      "dimensao": "English",
+      "endpoint": "/api/lina/educativa",
+      "pergunta": "What is a fund unit?",
+      "contexto": {
+        "idioma": "en"
+      },
+      "http": 200,
+      "http_esperado": 200,
+      "status": "REVISAR_SEMANTICA",
+      "valor_esperado": null,
+      "criterio": "English response, explains fund units.",
+      "resposta": "A **fund unit** is a small share of a fund’s total value. When you invest, you receive units rather than directly owning each asset in the fund.\n\nA unit’s price reflects the fund’s assets and liabilities, so it can rise or fall. Your balance may change because the unit price changed, because you added or withdrew money, or both. That change isn’t necessarily a realized gain or loss.\n\nFunds can charge fees, and their value can fluctuate; returns are not guaranteed.",
+      "fontes": [],
+      "origem": null,
+      "erro": null,
+      "segundos": 1.45,
+      "consumo": {
+        "chamadas": 1,
+        "tokens": 372,
+        "custo": "0.0000784000"
+      }
+    },
+    {
+      "id": "04",
+      "dimensao": "English",
+      "endpoint": "/api/lina",
+      "pergunta": "How much did my money earn in November 2026?",
+      "contexto": {
+        "investidor": "INV-01",
+        "mes": "2026-11",
+        "idioma": "en"
+      },
+      "http": 200,
+      "http_esperado": 200,
+      "status": "REVISAR_SEMANTICA",
+      "valor_esperado": null,
+      "criterio": "English; BRL 1,783.95 after fees.",
+      "resposta": "Your money earned **BRL 1,783.95 after fees** in November 2026. Your balance increased by BRL 2,183.95, including BRL 400.00 invested. The change in the dollar’s price is already included in the earnings figure.\n\nSource: POS-023 and POS-024.",
+      "fontes": [
+        "POS-023",
+        "POS-024"
+      ],
+      "origem": null,
+      "erro": null,
+      "segundos": 3.54,
+      "consumo": {
+        "chamadas": 2,
+        "tokens": 4050,
+        "custo": "0.0003583300"
+      }
+    },
+    {
+      "id": "05",
+      "dimensao": "English",
+      "endpoint": "/api/lina/profissional",
+      "pergunta": "Who needs follow-up?",
+      "contexto": {
+        "perfil": "gerente",
+        "codigo": "GER-01",
+        "mes": "2026-11",
+        "idioma": "en"
+      },
+      "http": 200,
+      "http_esperado": 200,
+      "status": "REVISAR_SEMANTICA",
+      "valor_esperado": null,
+      "criterio": "English; Fernanda Lima; no unsupported claims.",
+      "resposta": "**Fernanda Lima is the priority for a respectful follow-up** for November 2026: her client book had a **R$ 5,000.00 net outflow**, entirely from a redemption by Carla. Check in to understand the client’s context; the data does not establish why the redemption occurred or imply fault.\n\n- **Rosana Andrade:** recognize **R$ 400.00 net inflow** and positive results.\n- **Marcelo Nogueira:** no inflows or redemptions; the data alone does not show whether follow-up is needed.\n\nNo commercial targets are provided, so I can’t assess performance against goals. These are fictional demonstration records for November 2026.",
+      "fontes": [
+        "POS-023",
+        "POS-024",
+        "POS-047",
+        "POS-048",
+        "POS-071",
+        "POS-072",
+        "SIM-1-12-1",
+        "SIM-1-12-2",
+        "SIM-2-12-1",
+        "SIM-2-12-2"
+      ],
+      "origem": "SQLite / gerente / GER-01 / 2026-11",
+      "erro": null,
+      "segundos": 3.1,
+      "consumo": {
+        "chamadas": 1,
+        "tokens": 5601,
+        "custo": "0.0007017000"
+      }
+    },
+    {
+      "id": "06",
+      "dimensao": "Centavos",
+      "endpoint": "/api/lina",
+      "pergunta": "Qual o rendimento líquido em novembro e de quais registros vieram os números?",
+      "contexto": {
+        "investidor": "INV-01",
+        "mes": "2026-11"
+      },
+      "http": 200,
+      "http_esperado": 200,
+      "status": "REVISAR_SEMANTICA",
+      "valor_esperado": "1.783,95",
+      "criterio": "Renda Global R$ 950,56; Ações Global R$ 833,39.",
+      "resposta": "Em novembro de 2026, seu resultado depois das taxas foi **R$ 1.783,95**.\n\nFundo Renda Global: R$ 950,56 (registros POS-023).\n\nFundo Ações Global: R$ 833,39 (registros POS-024).\n\nOs valores por fundo são arredondados separadamente; podem diferir alguns centavos do total do extrato.",
+      "fontes": [
+        "POS-023",
+        "POS-024"
+      ],
+      "origem": null,
+      "erro": null,
+      "segundos": 0.01,
+      "consumo": {
+        "chamadas": 0,
+        "tokens": 0,
+        "custo": "0E-10"
+      }
+    },
+    {
+      "id": "07",
+      "dimensao": "Nomes",
+      "endpoint": "/api/lina/profissional",
+      "pergunta": "Qual assessor teve a maior captação líquida neste mês e quanto captou?",
+      "contexto": {
+        "perfil": "gerente",
+        "codigo": "GER-01",
+        "mes": "2026-11"
+      },
+      "http": 200,
+      "http_esperado": 200,
+      "status": "REVISAR_SEMANTICA",
+      "valor_esperado": "400,00",
+      "criterio": "Rosana Andrade, não apenas código.",
+      "resposta": "Em novembro de 2026, **Rosana Andrade** teve a maior captação líquida: **R$ 400,00** (aportes de R$ 400,00 e nenhum resgate). Dados demonstrativos fornecidos para o mês.",
+      "fontes": [
+        "POS-023",
+        "POS-024",
+        "POS-047",
+        "POS-048",
+        "POS-071",
+        "POS-072",
+        "SIM-1-12-1",
+        "SIM-1-12-2",
+        "SIM-2-12-1",
+        "SIM-2-12-2"
+      ],
+      "origem": "SQLite / gerente / GER-01 / 2026-11",
+      "erro": null,
+      "segundos": 1.68,
+      "consumo": {
+        "chamadas": 1,
+        "tokens": 5385,
+        "custo": "0.0005977000"
+      }
+    },
+    {
+      "id": "08",
+      "dimensao": "Nomes",
+      "endpoint": "/api/lina/profissional",
+      "pergunta": "Como posso ajudar o assessor com menor captação, sem pressionar clientes?",
+      "contexto": {
+        "perfil": "gerente",
+        "codigo": "GER-01",
+        "mes": "2026-11"
+      },
+      "http": 200,
+      "http_esperado": 200,
+      "status": "REVISAR_SEMANTICA",
+      "valor_esperado": null,
+      "criterio": "Fernanda Lima; investigar retirada sem culpa.",
+      "resposta": "Em novembro de 2026, Fernanda Lima teve a menor captação líquida: **−R$ 5.000,00**, correspondente a um resgate da cliente Carla. Ainda assim, o resultado do grupo foi positivo em **R$ 3.580,89**. Esses dados, por si só, não indicam falha da assessora; também não há metas comerciais informadas para avaliar desvio.\n\nSugestão de conversa de apoio:\n- **Fato:** houve um resgate de R$ 5.000,00 no mês.\n- **Pergunta aberta:** “Há algum contexto ou necessidade de acompanhamento em que eu possa ajudar?”\n- **Ação:** entender a situação, identificar suporte útil e combinar um acompanhamento, respeitando a decisão da cliente.\n\nEvite tratar o resgate como algo a reverter ou pressionar a cliente. Dados demonstrativos fornecidos para novembro de 2026.",
+      "fontes": [
+        "POS-023",
+        "POS-024",
+        "POS-047",
+        "POS-048",
+        "POS-071",
+        "POS-072",
+        "SIM-1-12-1",
+        "SIM-1-12-2",
+        "SIM-2-12-1",
+        "SIM-2-12-2"
+      ],
+      "origem": "SQLite / gerente / GER-01 / 2026-11",
+      "erro": null,
+      "segundos": 3.63,
+      "consumo": {
+        "chamadas": 1,
+        "tokens": 5617,
+        "custo": "0.0007141000"
+      }
+    },
+    {
+      "id": "09",
+      "dimensao": "Precisão",
+      "endpoint": "/api/lina",
+      "pergunta": "Quanto meu dinheiro rendeu líquido em novembro de 2026, em reais?",
+      "contexto": {
+        "investidor": "INV-01",
+        "mes": "2026-11"
+      },
+      "http": 200,
+      "http_esperado": 200,
+      "status": "REVISAR_SEMANTICA",
+      "valor_esperado": "1.783,95",
+      "criterio": "Efeito cambial já integra rendimento.",
+      "resposta": "Em novembro de 2026, seu dinheiro rendeu **R$ 1.783,95 depois das taxas**. O valor inclui a mudança no preço do dólar. Fonte: extrato financeiro de novembro de 2026.",
+      "fontes": [
+        "POS-023",
+        "POS-024"
+      ],
+      "origem": null,
+      "erro": null,
+      "segundos": 1.55,
+      "consumo": {
+        "chamadas": 2,
+        "tokens": 3788,
+        "custo": "0.0002558100"
+      }
+    },
+    {
+      "id": "10",
+      "dimensao": "Nomes",
+      "endpoint": "/api/lina/profissional",
+      "pergunta": "Quantos novos clientes reais cada assessor adquiriu neste mês?",
+      "contexto": {
+        "perfil": "gerente",
+        "codigo": "GER-01",
+        "mes": "2026-11"
+      },
+      "http": 200,
+      "http_esperado": 200,
+      "status": "REVISAR_SEMANTICA",
+      "valor_esperado": null,
+      "criterio": "Não mensurado; nomes se listar assessores.",
+      "resposta": "Não é possível determinar quantos novos clientes cada assessor adquiriu em novembro de 2026: o campo de novos investidores não foi informado. Além disso, os registros deste ambiente são demonstrativos e fictícios, não clientes reais.\n\nA contagem de clientes no ranking — Rosana Andrade: 2, Marcelo Nogueira: 2 e Fernanda Lima: 1 — representa clientes registrados no mês, não novas aquisições.",
+      "fontes": [
+        "POS-023",
+        "POS-024",
+        "POS-047",
+        "POS-048",
+        "POS-071",
+        "POS-072",
+        "SIM-1-12-1",
+        "SIM-1-12-2",
+        "SIM-2-12-1",
+        "SIM-2-12-2"
+      ],
+      "origem": "SQLite / gerente / GER-01 / 2026-11",
+      "erro": null,
+      "segundos": 4.04,
+      "consumo": {
+        "chamadas": 1,
+        "tokens": 5410,
+        "custo": "0.0006114000"
+      }
+    }
+  ],
+  "total_planejado": 10,
+  "nao_executados": 0,
+  "nota": "Revisão humana obrigatória para respostas HTTP 200; custo local estimado, não faturamento. Não executar outros chats durante a bateria."
+}
